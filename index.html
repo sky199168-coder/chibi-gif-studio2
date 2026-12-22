@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff1f6">
+<title>AI Q版公仔動畫工作站</title>
+<style>
+:root{--pink:#f6a9c5;--pink2:#ffe0eb;--rose:#c85d89;--cream:#fffaf5;--ink:#594653;--muted:#927f8b;--mint:#c9eee2;--lav:#e8ddff;--line:#f1dce5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#fff5f8,#fffaf2 55%,#f5efff);font-family:ui-rounded,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}
+header{padding:34px 18px 26px;text-align:center;background:radial-gradient(circle at 15% 15%,#fff 0 5%,transparent 6%),linear-gradient(120deg,#ffe4ee,#fff0d9 55%,#eee5ff);border-bottom:1px solid var(--line)}
+.logo{display:inline-flex;align-items:center;gap:8px;background:#ffffffb8;border:1px solid white;border-radius:999px;padding:7px 14px;font-size:13px;color:var(--rose);font-weight:800;letter-spacing:.04em}
+h1{font-size:clamp(28px,5vw,44px);margin:14px 0 8px;letter-spacing:.02em;color:#8c5270}
+header p{margin:0;color:#8d7783}
+.wrap{width:min(980px,calc(100% - 28px));margin:24px auto 56px}
+.notice{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 17px;font-size:14px;line-height:1.7;margin-bottom:18px;box-shadow:0 5px 18px #a66a8110}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.step{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px;color:var(--muted)}
+.step b{color:var(--rose)}
+.card{background:#ffffffed;border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);margin:16px 0;box-shadow:0 12px 35px #a66a8110}
+.card h2{font-size:21px;margin:0 0 6px;color:#925675}
+.sub{font-size:13px;color:var(--muted);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:700px){.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.field{margin:0 0 17px}.field label{display:block;font-weight:750;font-size:14px;margin:0 0 8px}
+select,input,textarea{width:100%;border:1px solid #ead5df;border-radius:13px;padding:12px 13px;background:#fffafd;color:var(--ink);font:inherit;font-size:15px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #f6a9c533}
+textarea{min-height:125px;resize:vertical;line-height:1.6}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button,.linkbtn{border:0;border-radius:999px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+button:hover,.linkbtn:hover{transform:translateY(-1px);filter:brightness(.98)}
+.primary{background:linear-gradient(120deg,#f3a5c2,#e88fb2);color:white;box-shadow:0 6px 15px #e88fb244}
+.secondary{background:#fff0f6;color:#a24e76;border:1px solid #f3ccdc}
+.tertiary{background:#eaf8f2;color:#467c69;border:1px solid #cceadd}
+.promptbox{background:#fff8fb;border:1px dashed #e9b8cc;border-radius:16px;padding:14px}
+.promptbox label{font-size:12px;color:#a45b7d;font-weight:850;letter-spacing:.05em}
+.promptbox textarea{margin-top:8px;background:white}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:9px 13px;border:1px solid #efd8e2;background:#fff8fb;color:#856477;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer}
+.pill.active{background:#fce0eb;border-color:#e89ab8;color:#9d4d72}
+.small{font-size:12px;color:var(--muted);line-height:1.7}
+.platforms{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.platform{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fffafd}
+.platform strong{display:block;margin-bottom:5px;color:#925675}
+.platform a{color:#a34d77;font-weight:750;font-size:13px}
+footer{text-align:center;color:#a18d98;font-size:12px;padding:10px 20px 30px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#62495a;color:#fff;padding:11px 18px;border-radius:999px;box-shadow:0 6px 20px #0002;opacity:0;pointer-events:none;transition:.2s;z-index:10}
+.toast.show{opacity:1}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.actions button,.actions .linkbtn{width:100%}.card{border-radius:19px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🧸 LITTLE AI TOY STUDIO</div>
+  <h1>🎀 AI Q版公仔動畫工作站</h1>
+  <p>設計專屬虛擬公仔，讓想像力動起來！</p>
+</header>
+<main class="wrap">
+  <div class="notice">🌷 <b>創作小提醒：</b>先用一句話描述你的公仔，複製提示詞到圖片生成工具做出公仔圖片；再把圖片與「動作指令」一起貼到 ChatGPT，直接做成 GIF。本站只負責組合提示詞，不會直接產生圖片或 GIF，也不會替你上傳資料。</div>
+  <div class="steps"><span class="step"><b>01</b> 設計公仔圖片</span><span class="step"><b>02</b> 選擇動作</span><span class="step"><b>03</b> ChatGPT 做 GIF</span><span class="step"><b>04</b> 四面複製</span><span class="step"><b>05</b> 特效輸出</span></div>
+
+  <section class="card">
+    <h2>🌸 STEP 1｜用一句話設計你的公仔</h2>
+    <p class="sub">寫出角色是什麼、穿什麼、什麼顏色、有什麼配件與表情，一句話就夠了。</p>
+    <div class="field"><label for="desc">你的公仔是…</label>
+      <textarea id="desc" style="min-height:90px" placeholder="例如：一隻戴圓框眼鏡、穿天空藍連帽T恤的小兔子，背著黃色小背包，開心微笑">一隻戴圓框眼鏡、穿天空藍連帽T恤的小兔子，背著黃色小背包，開心微笑</textarea></div>
+    <p class="small" style="margin:-6px 0 12px">點一下範例可直接套用，再自己修改：</p>
+    <div class="pills" id="examples" style="margin-bottom:18px">
+      <button class="pill" data-ex="一個穿校園制服、戴星星髮夾的人類女孩，粉紅與淺紫配色，調皮眨眼">🎒 校園女孩</button>
+      <button class="pill" data-ex="一隻穿綠色恐龍連身裝的小男孩，薄荷綠與黃色，自信酷酷的表情">🦖 恐龍小子</button>
+      <button class="pill" data-ex="一個穿太空探險服、戴耳機的機器人，黑白銀灰色，驚喜表情">🚀 太空機器人</button>
+      <button class="pill" data-ex="一隻拿著魔法星星權杖、穿薰衣草紫魔法師服裝的小精靈，溫柔害羞">🔮 魔法精靈</button>
+    </div>
+    <div class="promptbox">
+      <label>IMAGE PROMPT｜公仔圖片生成提示詞</label>
+      <textarea id="imagePrompt" readonly></textarea>
+      <div class="actions"><button class="primary" id="copyImage">📋 複製圖片提示詞</button><button class="secondary" id="refreshImage">🔄 更新提示詞</button></div>
+    </div>
+    <p class="small" style="margin-top:12px">貼到圖片生成工具生成公仔圖片，並先存下來。</p>
+  </section>
+
+  <section class="card">
+    <h2>✨ STEP 2｜選擇公仔動作</h2>
+    <p class="sub">選一個動作，或在下方自己寫一句動作；複製後直接貼到 ChatGPT。</p>
+    <div class="pills" id="actionPills">
+      <button class="pill active" data-action="wave">👋 揮手打招呼</button>
+      <button class="pill" data-action="jump">🤸 旋轉跳躍</button>
+      <button class="pill" data-action="dance">💃 可愛舞蹈</button>
+      <button class="pill" data-action="heart">🫶 比愛心</button>
+      <button class="pill" data-action="turn">🌀 原地轉圈</button>
+      <button class="pill" data-action="salute">🫡 敬禮</button>
+    </div>
+    <div class="field" style="margin-top:18px"><label for="customAction">或自己寫一句動作（選填，有填就優先使用）</label><input id="customAction" placeholder="例如：開心地拍手兩下，然後比耶"></div>
+    <div class="promptbox">
+      <label>ACTION PROMPT｜ChatGPT 動作指令（做成 GIF）</label>
+      <textarea id="videoPrompt" readonly></textarea>
+      <div class="actions"><button class="primary" id="copyVideo">📋 複製動作指令</button></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🚀 STEP 3｜到 ChatGPT 製作 GIF</h2>
+    <p class="sub">在 ChatGPT 對話框上傳剛才的公仔圖片，再貼上動作指令送出，等它做好後下載 GIF。</p>
+    <div class="platforms">
+      <div class="platform"><strong>💬 ChatGPT</strong><p class="small">上傳公仔圖片 → 貼上動作指令 → 下載 GIF。可用功能與額度依帳號及方案而異。</p><a href="https://chatgpt.com/" target="_blank" rel="noopener">開啟 ChatGPT ↗</a></div>
+    </div>
+    <p class="small" style="margin-top:14px">⚠️ 平台免費方案、年齡規定及使用條款可能變動。請先由教師確認平台規範，不要要求學生繞過年齡限制或共用帳號。</p>
+  </section>
+
+  <section class="card">
+    <h2>🪞 STEP 4｜放入 GIF 並複製四個方向</h2>
+    <ol class="small" style="font-size:14px;padding-left:22px;line-height:2;margin:0 0 10px">
+      <li>將 GIF 動畫匯入 Canva，調整圖片大小與位置，接著複製成四份，分別旋轉及排列至四個方向。</li>
+      <li>記得插入浮空投影的底紙 → 至 CLASSROOM 下載。</li>
+      <li>確認四個畫面的角色大小、位置及方向一致。</li>
+    </ol>
+    <p class="small">🎯 完成任務：完成四面浮空投影畫面。</p>
+  </section>
+
+  <section class="card">
+    <h2>🎬 STEP 5｜加入特效並輸出影片</h2>
+    <p class="sub">為影片加入適合的光影、發光或粒子特效，讓畫面更有科技感。</p>
+    <p class="small" style="font-size:14px">確認動畫順暢、四面畫面一致，最後將作品輸出為 MP4 影片。</p>
+    <p class="small">🎯 完成任務：取得浮空投影專用影片。</p>
+  </section>
+  <section class="card">
+    <h2>💡 做 GIF 小秘訣</h2>
+    <ul class="small" style="padding-left:20px;line-height:2">
+      <li>公仔圖片請選「全身、正面、手腳清楚、背景簡單」。</li>
+      <li>動作一次只選一種，成功率較高。</li>
+      <li>如果 ChatGPT 沒有直接給 GIF，可再補一句：「請合成為循環播放的 GIF 並提供下載連結。」</li>
+      <li>角色跑掉或變形時，請它「以原圖為準重新生成」，或縮短動作。</li>
+      <li>不要輸入學生姓名、照片或其他個人資料。</li>
+    </ul>
+  </section>
+</main>
+<footer>🎀 AI Q版公仔動畫工作站｜把想像變成會動的公仔！</footer>
+<div class="toast" id="toast">已複製！</div>
+<script>
+const $=id=>document.getElementById(id);
+let action='wave';
+const actions={
+ wave:'角色微笑，舉起一隻手對鏡頭輕輕揮手，頭微微歪一下，身體輕輕彈跳。',
+ jump:'角色彎膝、開心地跳起，在空中轉一圈，再穩穩落地擺出開心姿勢。',
+ dance:'角色跳一段可愛的舞蹈，雙手左右擺動，左右踏步並隨節奏輕輕彈跳。',
+ heart:'角色雙手在胸前比出愛心，甜甜微笑並開心地小跳一下。',
+ turn:'角色在原地慢慢轉一圈，短暫露出背面，再轉回面向鏡頭微笑。',
+ salute:'角色站直，單手舉到額頭做可愛的敬禮，停留一下後把手放下。'
+};
+function makeImage(){
+ const d=$('desc').value.trim()||'一隻可愛的小動物';
+ return `Create a completely fictional cute 3D chibi vinyl toy character. Character description (in Traditional Chinese): ${d}. Oversized head, tiny body, approximately 2.5-head-tall proportions, large expressive eyes, short arms and legs, smooth premium vinyl toy material, high-quality 3D animated movie aesthetic, full body, front view, standing pose, arms slightly away from body, both feet visible. Background: plain white studio. Soft studio lighting. Consistent clean character design. Entirely fictional, must not resemble any real person. No text, no watermark.`;
+}
+function makeVideo(){
+ const custom=$('customAction').value.trim();
+ const act=custom?custom:actions[action];
+ return `請以我上傳的這張公仔圖片為角色參考，製作一個循環播放的動作 GIF。
+動作：${act}
+要求：
+1. 先依動作拆成 6～8 張連續影格，每張都要保持完全相同的角色（臉、髮型、服裝、配件、顏色、身體比例）。
+2. 全身從頭到腳都要入鏡，固定視角、背景與原圖相同，不要加入其他角色，也不要更改角色設計。
+3. 把這些影格合成為約 3 秒、可無限循環播放的 GIF，檔案請壓縮在 10MB 以內。
+4. 完成後提供 GIF 下載連結。`;
+}
+function update(){ $('imagePrompt').value=makeImage(); $('videoPrompt').value=makeVideo(); }
+['desc','customAction'].forEach(id=>$(id).addEventListener('input',update));
+document.querySelectorAll('[data-ex]').forEach(btn=>btn.addEventListener('click',()=>{ $('desc').value=btn.dataset.ex; update(); }));
+document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('click',()=>{
+ action=btn.dataset.action;
+ document.querySelectorAll('[data-action]').forEach(b=>b.classList.toggle('active',b===btn));
+ update();
+}));
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+async function copy(id){
+ const val=$(id).value;
+ try{await navigator.clipboard.writeText(val);toast('已複製！');}
+ catch(e){$(id).focus();$(id).select();document.execCommand('copy');toast('已複製！');}
+}
+$('copyImage').addEventListener('click',()=>copy('imagePrompt'));
+$('copyVideo').addEventListener('click',()=>copy('videoPrompt'));
+$('refreshImage').addEventListener('click',()=>{update();toast('提示詞已更新！')});
+update();
+</script>
+</body>
+</html>
